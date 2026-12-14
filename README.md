@@ -1,5 +1,7 @@
 # ReelShift: a personalized movie feed that listens
 
+[![CI](https://github.com/Rahul03082001/ReelShift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Rahul03082001/ReelShift/actions/workflows/ci.yml)
+
 ReelShift is a movie **recommendation system**. It is not a search engine: there is no query box.
 Its input is a viewer's past ratings. Its output is an ordered list of movies the viewer has not
 seen, each with an explanation of why it is there. The project asks two questions:
