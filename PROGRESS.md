@@ -2,6 +2,16 @@
 
 Newest checkpoint first. Older checkpoints are kept unchanged as history.
 
+## Checkpoint: CI status badge in the README (2026-12-14)
+
+- **Added** a badge under the README title. It shows the latest `ci.yml` result on `main`
+  (`badge.svg?branch=main`, so runs on other branches don't change it) and links to the
+  workflow's run history.
+- **Result:** commit `687a60d`. CI run 49205442571 passed every step in 2m26s, and the
+  badge on GitHub reads "passing".
+
+---
+
 ## Checkpoint: CI actions moved to Node 24 (2026-12-14)
 
 - **Problem:** every CI run warned "Node.js 20 is deprecated". `actions/checkout@v4`,
