@@ -10,6 +10,18 @@ async function likeSeeds(page: Page, n: number) {
   }
 }
 
+// The demo script's viewer: three science-fiction likes (no comedies), picked from the
+// seed list by genre so the test does not depend on the seed order or the trained model.
+async function likeSciFiSeeds(page: Page, n: number) {
+  const { items } = await (await page.request.get("/v1/catalog?limit=12")).json();
+  const scifi = items.filter((s: any) => s.genres.includes("Sci-Fi") && !s.genres.includes("Comedy"));
+  expect(scifi.length).toBeGreaterThanOrEqual(n);
+  for (let i = 0; i < n; i++) {
+    await page.getByRole("button", { name: `♥ ${scifi[i].title}` }).click();
+    await expect(page.getByTestId("likes-count")).toHaveText(`${i + 1} liked`);
+  }
+}
+
 test("blank start, three likes, compare, tonight, hide, undo, clear", async ({ page }) => {
   await page.goto("/");
   // 1. blank viewer: labelled popularity fallback
@@ -18,16 +30,24 @@ test("blank start, three likes, compare, tonight, hide, undo, clear", async ({ p
   await expect(page.getByText("Fictional demo catalog")).toBeVisible();
 
   // 2. three likes -> personalized, compared with Popular on the same exclusions
-  await likeSeeds(page, 3);
+  await likeSciFiSeeds(page, 3);
   await expect(page.getByTestId("fallback")).toHaveCount(0);
   await expect(page.getByTestId("backend")).toContainText("learned ranker");
   await expect(page.getByTestId("compare")).toContainText("also in Popular");
   await expect(page.locator('[data-testid="card"]')).toHaveCount(10);
   const forYou = await order(page);
 
-  // 3. temporary intent: Comedy tonight brings new titles in
+  // 3. temporary intent: a genre missing from the usual top 10 must bring new titles in.
+  // Comedy, as in the demo script, unless this model already put a comedy there.
+  const usualGenres = new Set(
+    (await page.locator('[data-testid="card"] .genres').allTextContents()).flatMap((t) => t.split(" · ")),
+  );
   await page.getByRole("tab", { name: "Tonight" }).click();
-  await page.getByLabel("Tonight genre").selectOption("Comedy");
+  const options = await page.getByLabel("Tonight genre").locator("option").allTextContents();
+  const tonight = ["Comedy", ...options].find((g) => !usualGenres.has(g));
+  expect(tonight, "some genre is absent from the usual top 10").toBeTruthy();
+  await page.getByLabel("Tonight genre").selectOption(tonight!);
+  await expect(page.getByTestId("compare")).not.toContainText(/^0 new/);
   await expect(page.getByTestId("compare")).toContainText("new to your top 10");
   await expect(page.locator(".move.new, .move.up").first()).toBeVisible();
   expect(await order(page)).not.toEqual(forYou);

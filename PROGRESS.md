@@ -2,6 +2,26 @@
 
 Newest checkpoint first. Older checkpoints are kept unchanged as history.
 
+## Checkpoint: first CI run on GitHub (2026-12-14)
+
+- The project was pushed to the private repository `Rahul03082001/ReelShift`.
+- **The first CI run (Linux, fixture only) passed every step except `make e2e`.** That
+  includes setup, lint, 88 tests, train, ranker, validate, release, demo, and the
+  freeze → final-test → report protocol.
+- **One Playwright test failed** (run 49191940996). The test liked the first three seed
+  picks, two of which are comedies. CI's Linux-trained fixture model then put only
+  comedies in the usual top 10, so "Comedy tonight" correctly moved nothing, and the
+  assertion that something moves failed. Locally the same likes gave 9 of 10 comedies:
+  the test only passed by a margin of one title.
+- **Fix (test only; no product or `src/` change, so the frozen manifest stays valid):**
+  - The test now likes three non-comedy Sci-Fi seed picks, as the demo script says.
+  - It picks a Tonight genre that is absent from the usual top 10 (Comedy when possible),
+    so movement is guaranteed by the blend formula, whatever the trained model.
+  - CI now uploads Playwright traces when a test fails.
+  - Local `make e2e`: 5 passed.
+
+---
+
 ## Checkpoint: Locked test opened on MovieLens 1M (2026-12-14)
 
 **Status:** the project is complete. The owner explicitly asked to open window D ("Yes,
