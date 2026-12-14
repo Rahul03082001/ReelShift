@@ -2,6 +2,32 @@
 
 Newest checkpoint first. Older checkpoints are kept unchanged as history.
 
+## Checkpoint: CI actions moved to Node 24 (2026-12-14)
+
+- **Problem:** every CI run warned "Node.js 20 is deprecated". `actions/checkout@v4`,
+  `actions/setup-node@v4` and `astral-sh/setup-uv@v5` target Node 20; GitHub was forcing
+  them onto Node 24. `actions/upload-artifact@v4` (failure-only step) also targets Node 20.
+- **Fix** in `.github/workflows/ci.yml`, with each version checked against the action's own
+  `action.yml` (`runs.using: node24`):
+
+  | Action | Before | After |
+  | --- | --- | --- |
+  | `actions/checkout` | v4 | v7 |
+  | `actions/setup-node` | v4 | v7 |
+  | `actions/upload-artifact` | v4 | v7 |
+  | `astral-sh/setup-uv` | v5 | v10.4.2 |
+
+  setup-uv publishes no floating `v10` tag, so it is pinned to the exact release and must be
+  bumped by hand.
+- **Breaking changes reviewed** in the release notes; none apply here:
+  - GitHub-hosted runners meet the new minimum runner version.
+  - setup-uv's cache defaults and `activate-environment` changes don't matter, because
+    `make setup` builds `.venv` and every step calls `.venv/bin/python`.
+- **Result:** commit `3285887`; CI run 49196222464 passed every step in 2m15s, with no
+  warnings.
+
+---
+
 ## Checkpoint: public release on GitHub (2026-12-14)
 
 - **The repository is public:** <https://github.com/Rahul03082001/ReelShift>. Anyone can
