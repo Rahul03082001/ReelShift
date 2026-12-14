@@ -1,0 +1,38 @@
+{
+  "_note": "Fictional demo profiles. Likes are listed oldest -> newest.",
+  "profiles": {
+    "nova": {
+      "name": "Nova",
+      "blurb": "Long-time science-fiction fan",
+      "likes": [
+        13,
+        1,
+        124,
+        570,
+        48,
+        710,
+        494,
+        640
+      ]
+    },
+    "juno": {
+      "name": "Juno",
+      "blurb": "Comedy and romance regular",
+      "likes": [
+        179,
+        42,
+        763,
+        833,
+        188,
+        605,
+        156,
+        284
+      ]
+    },
+    "blank": {
+      "name": "Blank start",
+      "blurb": "No history yet",
+      "likes": []
+    }
+  }
+}

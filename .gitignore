@@ -1,0 +1,16 @@
+# Local-only data, records, checkpoints, indices and logs (never commit MovieLens data)
+local/
+*.zip
+*.dat.gz
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+._*
+node_modules/
+dist/
+web/test-results/
+web/playwright-report/
+web/tsconfig.tsbuildinfo

@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  offline-fixture:
+    # Fixture mode only: a green run here says nothing about MovieLens results.
+    runs-on: ubuntu-latest
+    env:
+      REELSHIFT_MODE: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: uv python install 3.12
+      - run: make setup
+      - run: make lint
+      - run: make test                       # unit, API, model smoke tests (fixture)
+      - run: make prepare DATA=fixture
+      - run: make baselines DATA=fixture
+      - run: make train DATA=fixture          # small model smoke test (~10 s)
+      - run: make retrieve-eval DATA=fixture
+      - run: make ranker DATA=fixture
+      - run: make validate DATA=fixture
+      - run: make release DATA=fixture
+      - run: make verify-release DATA=fixture
+      - run: make demo                        # scripted product demo with assertions
+      - run: make freeze DATA=fixture         # M5 protocol on synthetic data only
+      - run: make final-test DATA=fixture CONFIRM=1
+      - run: make report DATA=fixture
+      - run: make web-setup
+      - run: cd web && npx playwright install --with-deps chromium
+      - run: make e2e                         # builds + type-checks the UI, then Playwright

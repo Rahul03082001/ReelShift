@@ -1,0 +1,200 @@
+{
+  "label": "ml-1m latency (local, offline-trained models)",
+  "dataset": "ml-1m",
+  "model_version": {
+    "release_id": "r-82dfbdbba9",
+    "tower_bundle": "6dfbaba19e77",
+    "ranker_bundle": "a0046f13c5be",
+    "pipeline": "tower -> ranker_no_cf",
+    "code_revision": "src-5cf792999c8cc5a8"
+  },
+  "machine": {
+    "machine": "arm64",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "cpu_count": 10,
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "cpu": "Apple M4",
+    "torch_threads": 1,
+    "uvicorn_workers": 1
+  },
+  "http_included": true,
+  "warmup_requests": 50,
+  "sessions": 40,
+  "session_mix": "25% cold (blank), 75% warm (fictional profile or 5 API likes)",
+  "request_mix": "60% for_you, 25% tonight (random genre, a=0.5), 15% popular; k=10",
+  "server_startup_s": 2.63,
+  "first_personalized_request_ms": 3.72,
+  "runs": [
+    {
+      "concurrency": 1,
+      "requests": 500,
+      "failures": 0,
+      "p50_ms": 2.37,
+      "p95_ms": 2.54,
+      "p99_ms": 2.65,
+      "throughput_rps": 509.7,
+      "warm_personalized": {
+        "n": 323,
+        "p50_ms": 2.42,
+        "p95_ms": 2.54,
+        "p99_ms": 2.65
+      },
+      "fallback_rate": 0.192,
+      "fallback_reasons": {
+        "no_likes": 96
+      },
+      "short_slates": 0,
+      "by_cohort_mode": {
+        "cold/for_you": {
+          "n": 63,
+          "p50_ms": 1.07,
+          "p95_ms": 1.19
+        },
+        "cold/tonight": {
+          "n": 33,
+          "p50_ms": 1.12,
+          "p95_ms": 1.27
+        },
+        "cold/popular": {
+          "n": 20,
+          "p50_ms": 0.94,
+          "p95_ms": 1.06
+        },
+        "warm/for_you": {
+          "n": 217,
+          "p50_ms": 2.41,
+          "p95_ms": 2.54
+        },
+        "warm/tonight": {
+          "n": 106,
+          "p50_ms": 2.44,
+          "p95_ms": 2.59
+        },
+        "warm/popular": {
+          "n": 61,
+          "p50_ms": 0.94,
+          "p95_ms": 1.01
+        }
+      },
+      "server_stages": {
+        "retrieval": {
+          "p50_ms": 0.35,
+          "p95_ms": 0.38
+        },
+        "features": {
+          "p50_ms": 0.6,
+          "p95_ms": 0.64
+        },
+        "ranking": {
+          "p50_ms": 0.32,
+          "p95_ms": 0.34
+        },
+        "explain": {
+          "p50_ms": 0.27,
+          "p95_ms": 0.32
+        },
+        "serialization": {
+          "p50_ms": 0.02,
+          "p95_ms": 0.03
+        },
+        "total": {
+          "p50_ms": 1.56,
+          "p95_ms": 1.69
+        }
+      }
+    },
+    {
+      "concurrency": 4,
+      "requests": 500,
+      "failures": 0,
+      "p50_ms": 6.22,
+      "p95_ms": 7.39,
+      "p99_ms": 11.19,
+      "throughput_rps": 803.8,
+      "warm_personalized": {
+        "n": 313,
+        "p50_ms": 6.62,
+        "p95_ms": 7.55,
+        "p99_ms": 11.65
+      },
+      "fallback_rate": 0.2,
+      "fallback_reasons": {
+        "no_likes": 100
+      },
+      "short_slates": 0,
+      "by_cohort_mode": {
+        "cold/for_you": {
+          "n": 63,
+          "p50_ms": 1.9,
+          "p95_ms": 2.44
+        },
+        "cold/tonight": {
+          "n": 37,
+          "p50_ms": 2.07,
+          "p95_ms": 2.46
+        },
+        "cold/popular": {
+          "n": 22,
+          "p50_ms": 1.76,
+          "p95_ms": 2.09
+        },
+        "warm/for_you": {
+          "n": 222,
+          "p50_ms": 6.62,
+          "p95_ms": 7.62
+        },
+        "warm/tonight": {
+          "n": 91,
+          "p50_ms": 6.62,
+          "p95_ms": 7.41
+        },
+        "warm/popular": {
+          "n": 65,
+          "p50_ms": 1.78,
+          "p95_ms": 2.21
+        }
+      },
+      "server_stages": {
+        "retrieval": {
+          "p50_ms": 0.85,
+          "p95_ms": 1.43
+        },
+        "features": {
+          "p50_ms": 1.33,
+          "p95_ms": 1.68
+        },
+        "ranking": {
+          "p50_ms": 1.54,
+          "p95_ms": 2.03
+        },
+        "explain": {
+          "p50_ms": 0.94,
+          "p95_ms": 1.38
+        },
+        "serialization": {
+          "p50_ms": 0.02,
+          "p95_ms": 0.03
+        },
+        "total": {
+          "p50_ms": 4.72,
+          "p95_ms": 5.73
+        }
+      }
+    }
+  ],
+  "target": "warm end-to-end p95 < 150 ms for k=10 at concurrency 4 (spec target, not a claim)",
+  "target_met_at_concurrency_4": true,
+  "server_counters": {
+    "fallback:no_likes": 205,
+    "feed:for_you": 596,
+    "feed:popular": 178,
+    "feed:tonight": 277,
+    "feedback:like:applied": 150,
+    "session:blank": 40
+  },
+  "warnings": [
+    "single machine, loopback HTTP, one uvicorn worker; not a capacity test and not comparable to production traffic"
+  ]
+}

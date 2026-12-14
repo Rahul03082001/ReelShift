@@ -1,0 +1,90 @@
+# ReelShift experiment configuration (Milestones 0-1).
+# Every value here is a protocol choice, not a performance claim.
+
+seed = 42
+
+[split]
+# Approximate cumulative event fractions for the inner cutoffs T0, T1, T2.
+# A: ts < T0 (base training), B: [T0, T1) (ranker fit), C: [T1, T2) (validation), D: ts >= T2 (locked test)
+fractions = [0.60, 0.75, 0.875]
+
+[labels]
+positive_threshold = 4        # a rating >= 4 is a positive
+low_rating_max = 2            # a latest rating <= 2 feeds the "disliked genres" user feature
+min_prior_items = 3           # decision needs >= 3 distinct previously rated items...
+min_prior_positives = 1       # ...and >= 1 previous positive in the frozen catalog
+horizon_groups = 5            # targets come from the next 5 timestamp groups (incl. the decision one)
+
+[candidates]
+budget = 100                  # unique eligible candidates per method
+k = 10                        # slate size
+max_history_positives = 50    # most recent positives used as model input (exclusions use full history)
+
+[itemcf]
+neighbors = 100               # keep top-N positive neighbours per item
+shrinkage = 10.0              # c / (c + shrinkage)
+block_size = 512              # rows per block when building similarities
+
+[hybrid]
+rrf_k = 60
+weights = { itemcf = 1.0, content = 1.0, popularity = 1.0 }
+
+[tower]
+# Two-tower retrieval (Milestone 2). Starting values from the build prompt, not claims.
+id_dim = 32                   # learned movie-ID embedding
+genre_dim = 32                # projected multi-hot genres
+hidden = 128
+out_dim = 64                  # L2-normalised user and item vectors
+recent_len = 5                # short-term pool: last five positives
+batch_size = 256
+lr = 0.001
+weight_decay = 0.01           # AdamW default
+temperature = 0.1
+max_epochs = 8
+patience = 2                  # early-stop patience on the internal A holdout
+early_stop_fraction = 0.90    # internal split: last 10% of A events validate epochs
+holdout_rows = 5000           # holdout rows scored per epoch (fixed sample)
+threads = 4                   # torch CPU threads (recorded; affects float summation order)
+second_seed = 43              # one extra seed for the main variant
+# variant = [use_recent, logq_correction]
+variants = { tower = [true, true], tower_long_only = [false, true], tower_no_logq = [true, false] }
+
+[ranker]
+# Milestone 3: XGBoost rank:ndcg over a fixed 100-candidate pool, fit on window B only.
+max_depth = 4
+eta = 0.05
+max_rounds = 500
+early_stopping_rounds = 30
+min_child_weight = 1.0
+subsample = 0.8
+colsample_bytree = 0.8
+lambda = 1.0
+es_fraction = 0.80            # B decisions by time: first 80% fit, last 20% choose rounds
+threads = 4
+# variant = [candidate pool (a tower bundle), feature set]
+variants = { ranker = ["tower", "all"], ranker_no_cf = ["tower", "no_cf"], ranker_no_recent = ["tower_long_only", "no_recent"] }
+
+[taste_shift]
+# Behavioural proxy defined from earlier ratings only; threshold set on B, then frozen.
+min_positives = 10
+recent = 5
+quantile = 0.75
+
+[serving]
+# Milestone 4: the pipeline chosen on window C (D45) and the product's bounds.
+pool_variant = "tower"
+ranker_variant = "ranker_no_cf"
+session_ttl_minutes = 120
+max_k = 50
+tonight_default_strength = 0.5
+tonight_genre_list = 50        # genre-specific candidates added before truncation
+timeout_ms = 1500              # personalized scoring budget before the popularity fallback
+torch_threads = 1
+onboarding_items = 48
+
+[evaluation]
+bootstrap_resamples = 1000
+long_tail_head_fraction = 0.20
+
+[data.ml-1m]
+allowed_ratings = [1, 2, 3, 4, 5]

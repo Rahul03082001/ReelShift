@@ -1,0 +1,284 @@
+{
+  "label": "MovieLens 1M - frozen before the locked test",
+  "dataset": "ml-1m",
+  "frozen_utc": "2026-12-13T22:45:05+00:00",
+  "code_revision": "src-aa56ff0bea273d5c",
+  "config_digest": "b043472127d85e5b",
+  "config": {
+    "seed": 42,
+    "split": {
+      "fractions": [
+        0.6,
+        0.75,
+        0.875
+      ]
+    },
+    "labels": {
+      "positive_threshold": 4,
+      "low_rating_max": 2,
+      "min_prior_items": 3,
+      "min_prior_positives": 1,
+      "horizon_groups": 5
+    },
+    "candidates": {
+      "budget": 100,
+      "k": 10,
+      "max_history_positives": 50
+    },
+    "itemcf": {
+      "neighbors": 100,
+      "shrinkage": 10.0,
+      "block_size": 512
+    },
+    "hybrid": {
+      "rrf_k": 60,
+      "weights": {
+        "itemcf": 1.0,
+        "content": 1.0,
+        "popularity": 1.0
+      }
+    },
+    "tower": {
+      "id_dim": 32,
+      "genre_dim": 32,
+      "hidden": 128,
+      "out_dim": 64,
+      "recent_len": 5,
+      "batch_size": 256,
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "temperature": 0.1,
+      "max_epochs": 8,
+      "patience": 2,
+      "early_stop_fraction": 0.9,
+      "holdout_rows": 5000,
+      "threads": 4,
+      "second_seed": 43,
+      "variants": {
+        "tower": [
+          true,
+          true
+        ],
+        "tower_long_only": [
+          false,
+          true
+        ],
+        "tower_no_logq": [
+          true,
+          false
+        ]
+      }
+    },
+    "ranker": {
+      "max_depth": 4,
+      "eta": 0.05,
+      "max_rounds": 500,
+      "early_stopping_rounds": 30,
+      "min_child_weight": 1.0,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "lambda": 1.0,
+      "es_fraction": 0.8,
+      "threads": 4,
+      "variants": {
+        "ranker": [
+          "tower",
+          "all"
+        ],
+        "ranker_no_cf": [
+          "tower",
+          "no_cf"
+        ],
+        "ranker_no_recent": [
+          "tower_long_only",
+          "no_recent"
+        ]
+      }
+    },
+    "taste_shift": {
+      "min_positives": 10,
+      "recent": 5,
+      "quantile": 0.75
+    },
+    "serving": {
+      "pool_variant": "tower",
+      "ranker_variant": "ranker_no_cf",
+      "session_ttl_minutes": 120,
+      "max_k": 50,
+      "tonight_default_strength": 0.5,
+      "tonight_genre_list": 50,
+      "timeout_ms": 1500,
+      "torch_threads": 1,
+      "onboarding_items": 48
+    },
+    "evaluation": {
+      "bootstrap_resamples": 1000,
+      "long_tail_head_fraction": 0.2
+    },
+    "data": {
+      "ml-1m": {
+        "allowed_ratings": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    }
+  },
+  "seed": 42,
+  "data": {
+    "input_events_sha256": "3ae2f3ccbbbdcd5df26dfd8c88793ad1538cc7dc1b5da8c080cee51c150a3645",
+    "source_sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+    "cutoffs_utc": {
+      "T0": "2000-11-20T02:39:25+00:00",
+      "T1": "2000-11-26T06:42:19+00:00",
+      "T2": "2000-12-17T20:01:10+00:00"
+    },
+    "windows": {
+      "A": {
+        "events": 600124,
+        "users": 4082,
+        "items": 3575,
+        "first_utc": "2000-04-25T23:05:32+00:00",
+        "last_utc": "2000-11-20T02:39:24+00:00"
+      },
+      "B": {
+        "events": 150027,
+        "users": 1233,
+        "items": 3465,
+        "first_utc": "2000-11-20T02:39:25+00:00",
+        "last_utc": "2000-11-26T06:42:11+00:00"
+      },
+      "C": {
+        "events": 125029,
+        "users": 1223,
+        "items": 3373,
+        "first_utc": "2000-11-26T06:42:19+00:00",
+        "last_utc": "2000-12-17T19:56:58+00:00"
+      },
+      "D": {
+        "events": 125029,
+        "users": 1367,
+        "items": 3444,
+        "first_utc": "2000-12-17T20:01:10+00:00",
+        "last_utc": "2003-02-28T17:49:50+00:00"
+      }
+    }
+  },
+  "selection": {
+    "source": "reports/ml-1m/validation_C.json",
+    "source_sha256": "4880b32a49afe36d949f80502920fc96c5bb4c1f64377662d432394781438230",
+    "rule": "highest nDCG@10 on C; fall back to the simplest system whose paired difference from the best has a 95% CI that includes zero",
+    "best_on_C": "ranker_no_recent",
+    "reason": "ranker_no_recent is best on C but its nDCG@10 gain over the simpler ranker_no_cf (+0.0038, 95% CI [-0.0017, +0.0091]) includes zero, so the simpler system is preferred"
+  },
+  "champion": "ranker_no_cf",
+  "champion_C": {
+    "decisions": 1174,
+    "recall@100": 0.396682,
+    "ndcg@10": 0.105209,
+    "hit@10": 0.455707,
+    "coverage@10": 0.214825,
+    "diversity@10": 0.633247,
+    "diversity_undefined_slates": 0,
+    "long_tail_share@10": 0.097871,
+    "candidate_miss_rate": 0.198467,
+    "ranking_miss_rate": 0.345826,
+    "fallback_rate": 0.0,
+    "mean_ms_per_decision": 1.193
+  },
+  "comparators": [
+    "popularity",
+    "content",
+    "itemcf",
+    "hybrid",
+    "tower_long_only",
+    "tower",
+    "fused",
+    "pool_popularity",
+    "pool_rrf",
+    "ranker_no_cf",
+    "ranker_no_recent",
+    "ranker"
+  ],
+  "primary": {
+    "metric": "ndcg@10",
+    "baseline": "popularity",
+    "other": "ranker_no_cf",
+    "why_popularity": "strongest simple baseline on C (validation_C.json)",
+    "uncertainty": "paired bootstrap over viewers, 1000 resamples, seed 42"
+  },
+  "planned_comparisons": [
+    [
+      "popularity",
+      "ranker_no_cf"
+    ],
+    [
+      "itemcf",
+      "ranker_no_cf"
+    ],
+    [
+      "tower",
+      "ranker_no_cf"
+    ],
+    [
+      "fused",
+      "ranker_no_cf"
+    ],
+    [
+      "hybrid",
+      "ranker_no_cf"
+    ],
+    [
+      "ranker_no_cf",
+      "ranker"
+    ],
+    [
+      "ranker_no_recent",
+      "ranker"
+    ],
+    [
+      "tower_long_only",
+      "tower"
+    ],
+    [
+      "popularity",
+      "itemcf"
+    ],
+    [
+      "popularity",
+      "tower"
+    ]
+  ],
+  "slices": [
+    "prior likes 0 / 1-4 / 5-19 / 20+",
+    "taste shift (threshold from B, frozen with the ranker)"
+  ],
+  "protocol": {
+    "window": "D",
+    "candidate_budget": 100,
+    "k": 10,
+    "positive_threshold": 4,
+    "horizon_groups": 5,
+    "tuning_on_D": "none",
+    "reruns": "refused; a forced rerun needs a written reason and is reported as such"
+  },
+  "bundles": {
+    "tower": "6dfbaba19e77",
+    "ranker": "fcb94399217e",
+    "ranker_no_cf": "a0046f13c5be",
+    "ranker_no_recent": "7045b7aa2db1"
+  },
+  "served_release": {
+    "release_id": "r-82dfbdbba9",
+    "pipeline": "tower -> ranker_no_cf",
+    "ranker_variant": "ranker_no_cf",
+    "tower_bundle": "6dfbaba19e77",
+    "ranker_bundle": "a0046f13c5be"
+  },
+  "served_matches_champion": true,
+  "files_sha256": "2aee5d04f106346d9dcaf087f9c35eb83d8a38568678568fc1cb55fe4a9e9040",
+  "manifest_sha256": "c8f4559f4a8ed535321aa19866bc4e0cd1f3d1a0b1a31108997806d6aa311169"
+}
