@@ -2,6 +2,26 @@
 
 Newest checkpoint first. Older checkpoints are kept unchanged as history.
 
+## Checkpoint: public release on GitHub (2026-12-14)
+
+- **The repository is public:** <https://github.com/Rahul03082001/ReelShift>. Anyone can
+  view it without signing in.
+- **History scrubbed before publishing.** Both commits were rewritten to drop three
+  machine-specific details:
+  - the local drive path in `.claude/launch.json`, now the relative `.venv/bin/python`;
+  - the name of another local Colima profile;
+  - a mention of an SSH tunnel on port 8000.
+
+  Authorship is unchanged: a single author on the GitHub noreply address. The rewritten
+  `main` (`0f84130`, `da62a0b`) was force-pushed.
+- **Old CI runs deleted:** the two runs that pointed at the replaced commits are gone,
+  including run 49191940996 cited below.
+- **CI:** the only remaining run, on `da62a0b`, passed every step (run 49194516890).
+- **Published content:** no MovieLens data, model files or per-viewer records; only
+  aggregate reports (`tests/test_release_hygiene.py` checks this).
+
+---
+
 ## Checkpoint: first CI run on GitHub (2026-12-14)
 
 - The project was pushed to the private repository `Rahul03082001/ReelShift`.
